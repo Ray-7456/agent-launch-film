@@ -1,0 +1,64 @@
+1
+00:00:00,050 --> 00:00:02,920
+“Make it fancy.”
+
+2
+00:00:03,220 --> 00:00:05,960
+Build a cake shop site. Make it fancy.
+
+3
+00:00:06,730 --> 00:00:08,870
+What does “fancy” look like to you?
+
+4
+00:00:09,030 --> 00:00:11,470
+Soft, rich and classic, or playful?
+
+5
+00:00:11,560 --> 00:00:12,670
+Rich and classic.
+
+6
+00:00:12,760 --> 00:00:15,170
+Can people pre-order on their phones?
+
+7
+00:00:15,460 --> 00:00:17,930
+Yes. I’ll put the button within thumb’s reach.
+
+8
+00:00:18,080 --> 00:00:20,080
+Pick from 408 design resources.
+
+9
+00:00:20,130 --> 00:00:22,380
+Serif type, a booking icon and a bottom sheet.
+
+10
+00:00:22,470 --> 00:00:23,930
+Confirm and build.
+
+11
+00:00:25,320 --> 00:00:27,610
+Black Forest gâteau. Six inches, ¥268.
+
+12
+00:00:28,480 --> 00:00:30,140
+Pre-order.
+
+13
+00:00:30,330 --> 00:00:31,970
+What time tomorrow?
+
+14
+00:00:32,070 --> 00:00:33,830
+Three in the afternoon.
+
+15
+00:00:34,190 --> 00:00:35,660
+Reserved.
+
+16
+00:00:36,360 --> 00:00:39,760
+Frontend Design Lab
+Your words. Your way.
