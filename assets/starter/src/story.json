@@ -37,6 +37,7 @@
         "谁做什么",
         "未决问题"
       ],
+      "progress": "提取负责人和时间",
       "heading": "明天的行动清单",
       "result": [
         [
@@ -65,6 +66,7 @@
         "Who does what",
         "Open issues"
       ],
+      "progress": "Extract owners and times",
       "heading": "Tomorrow’s action list",
       "result": [
         [

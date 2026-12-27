@@ -15,8 +15,8 @@ import {
   ctr,
   pose,
   glide,
-  settle,
-  ramp,
+  Stream,
+  TaskProgress,
   fadeUp,
   tap,
   Typing,
@@ -56,6 +56,8 @@ const brand = (
 function Movie({ lang }) {
   const t = useCurrentFrame() / s.fps,
     copy = s.languages[lang];
+  const reveal = choice + (finish - choice) * 0.23;
+  const push = glide(t, reveal, (finish - reveal) * 0.85);
   const sent = glide(t, send + 0.08, 0.58),
     picked = glide(t, choice + 0.1, 0.59),
     end = glide(t, finish, 0.64);
@@ -66,7 +68,7 @@ function Movie({ lang }) {
         style={{
           ...whole,
           opacity: 1 - end,
-          ...pose(0, -end * 60, 1 - 0.04 * end),
+          ...pose(0, -end * 60, 1 + 0.055 * push - 0.04 * end),
         }}
       >
         <div style={{ ...at(285, 242, 1350), ...pose(0, -118 * sent) }}>
@@ -111,7 +113,9 @@ function Movie({ lang }) {
             ...pose(0, 85 * (1 - sent) - 75 * picked),
           }}
         >
-          <div style={{ fontSize: 70, fontWeight: 550 }}>{copy.question}</div>
+          <div style={{ fontSize: 70, fontWeight: 550 }}>
+            <Stream t={t} start={send + .32} duration={.72} text={copy.question} />
+          </div>
           {copy.choices.map((x, i) => {
             const selected = t >= choice && i === 1;
             return (
@@ -126,7 +130,7 @@ function Movie({ lang }) {
                   color: selected ? "white" : ink,
                   fontWeight: 500,
                   fontSize: 40,
-                  ...fadeUp(t, send + 0.58 + i * 0.09),
+                  ...fadeUp(t, send + 1.02 + i * 0.09),
                   scale: i === 1 ? tap(t, choice) : 1,
                 }}
               >
@@ -137,29 +141,42 @@ function Movie({ lang }) {
           })}
         </div>
         <div style={{ ...at(285, 254, 1350), opacity: picked }}>
-          <div style={{ fontSize: 76, fontWeight: 600, marginBottom: 59 }}>
-            {copy.heading}
-          </div>
-          {copy.result.map(([person, task, time], i) => (
-            <div
-              key={i}
-              style={{
-                ...row,
-                fontSize: 44,
-                height: 151,
-                gap: 34,
-                borderTop: "2px solid #dedad2",
-                ...fadeUp(t, choice + 0.51 + 0.21 * i),
-              }}
-            >
-              <span style={{ width: 214, fontWeight: 650, color: accent }}>
-                {person}
-              </span>
-              <ArrowRight size={37} />
-              <span style={{ flex: 1 }}>{task}</span>
-              <span style={{ fontFamily: "Consolas,monospace" }}>{time}</span>
+          {copy.progress && (
+            <div style={{ position: "absolute", right: 0, top: -110 }}>
+              <TaskProgress t={t} start={choice + .19} duration={reveal - choice + .22}
+                color={accent} label={copy.progress} />
             </div>
-          ))}
+          )}
+          <div style={{
+            ...at(-44, -20, 1438, 666), background: "white", borderRadius: 40,
+            boxShadow: "0 18px 72px #342c1b0d",
+            clipPath: "inset(0 0 " + (100 * (1 - glide(t, reveal - .28, .84))) + "% 0 round 40px)",
+          }} />
+          <div style={{ position: "relative", ...fadeUp(t, reveal - .13, .44, 22) }}>
+            <div style={{ fontSize: 76, fontWeight: 600, marginBottom: 59 }}>
+              {copy.heading}
+            </div>
+            {copy.result.map(([person, task, time], i) => (
+              <div
+                key={i}
+                style={{
+                  ...row,
+                  fontSize: 44,
+                  height: 151,
+                  gap: 34,
+                  borderTop: "2px solid #dedad2",
+                  ...fadeUp(t, reveal + 0.14 + 0.20 * i),
+                }}
+              >
+                <span style={{ width: 214, fontWeight: 650, color: accent }}>
+                  {person}
+                </span>
+                <ArrowRight size={37} />
+                <span style={{ flex: 1 }}>{task}</span>
+                <span style={{ fontFamily: "Consolas,monospace" }}>{time}</span>
+              </div>
+            ))}
+          </div>
         </div>
         <div style={{ ...whole, opacity: 1 - picked }}>
           <Pointer

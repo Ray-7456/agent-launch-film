@@ -25,9 +25,11 @@ const seconds = process.argv[4]
   ? process.argv[4].split(",").map(Number)
   : [
       send - 0.15,
-      send + 0.1,
+      send + 0.72,
       choice - 0.3,
       choice + 0.12,
+      choice + (finish - choice) * 0.20,
+      choice + (finish - choice) * 0.37,
       finish - 0.35,
       story.seconds - 0.3,
     ];

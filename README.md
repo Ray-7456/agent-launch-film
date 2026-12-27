@@ -2,7 +2,7 @@
 
 **把一段对话拍成产品发布片。** · **Turn a conversation into a product film.**
 
-[中文](#中文) · [English](#english) · [下载 Skill / Download skill](https://github.com/Ray-7456/agent-launch-film/releases/download/v1.1.0/agent-launch-film.zip) · [示例源码 / Film source](examples/frontend-design-lab/)
+[中文](#中文) · [English](#english) · [下载 Skill / Download skill](https://github.com/Ray-7456/agent-launch-film/releases/download/v1.2.0/agent-launch-film.zip) · [示例源码 / Film source](examples/frontend-design-lab/)
 
 | 中文 ·《高级一点？》 | English · *Make it fancy?* |
 | :---: | :---: |
@@ -12,6 +12,10 @@
 预览为无声节选。点击图片下载有声完整版。<br>
 Silent previews. Click either image for the full film with sound. **40 s · 1080p · 60 fps**
 
+**12 秒纯代码模板 · 12-second code-only starter**  [中文 MP4](https://github.com/Ray-7456/agent-launch-film/releases/download/v1.2.0/demo-ZH.mp4) · [English MP4](https://github.com/Ray-7456/agent-launch-film/releases/download/v1.2.0/demo-EN.mp4)
+
+[![会议助手从提问到行动清单 / Meeting notes to assigned tasks](docs/starter.gif)](https://github.com/Ray-7456/agent-launch-film/releases/tag/v1.2.0)
+
 ## 中文
 
 「帮我做个蛋糕店网站，高级一点。」
@@ -20,7 +24,24 @@ Silent previews. Click either image for the full film with sound. **40 s · 1080
 
 **Agent Launch Film** 是给编程助手用的开源 Skill。它帮助你把用户的问题、关键选择和最终结果拍成一条连贯的产品演示。镜头、打字、点击、触屏反馈和音效都可以用代码调整。
 
-**v1.1.0 · 无需生图模型。** 在 Skill 目录运行 `python scripts/preflight.py` 检查本地工具。没有图片或配音服务也可用代码、SVG 和字幕完成演示。渲染环境不完整时保留可编辑工程与重建步骤。首次安装 npm 依赖或浏览器可能需要联网。
+### 没有生图模型，能做什么？
+
+**v1.2.0** 的 12 秒模板用代码画出一次完整交互。用户输入会议记录，助手逐段提问，鼠标点选「谁做什么」，任务进度完成后，镜头推进到展开的行动清单。动效由时间轴驱动，示例不会调用真实模型。40 秒蛋糕店示例另外使用了生成图片和音乐。
+
+| 手头有什么 | 如何制作 |
+| --- | --- |
+| 只有产品描述 | 用文字、SVG 和界面动效制作模拟演示，可无声观看 |
+| 有截图、录屏或音轨 | 先检查用户指定的文件，再按授权范围编排。要求实录时必须有真实录屏 |
+| 可以截图、生图或配音 | 由当前助手确认工具和授权，按需补充。Skill 不提供云端服务 |
+| 本地无法渲染 | 保留可编辑工程和重建步骤。无法写文件时给出分镜与代码 |
+
+**第一次用 WorkBuddy**，进入「专家·技能·连接器 → 技能 → SkillHub」，搜索 `agent-launch-film`。安装后点「去试试」，粘贴下面这句话。
+
+> 用 Agent Launch Film 把我的会议助手做成 12 秒中文演示。先检查本机环境，给我输入、选择和结果三个关键帧。能渲染就输出 MP4，否则保留工程。
+
+**开拍前注意**。在 Skill 目录运行 `python scripts/preflight.py`。脚本检查本机依赖，按助手报告的能力和你指定的素材推荐方案。它无法直接探测宿主模型权限。只有在新工程成功渲染静帧后，才能确认渲染链路可用。[命令、参数与限制](references/starter.md)
+
+首次获取依赖或浏览器可能联网。请先脱敏截图、确认素材和依赖许可。模板默认静音，渲染会占用磁盘和算力。成片复核另需 FFmpeg、ffprobe 和 Pillow。不要把私钥、客户记录或未经许可的素材打进交付包。
 
 ### 选择一个起点
 
@@ -60,7 +81,30 @@ Three designs answer the same brief. The owner picks a deep red palette and asks
 
 **Agent Launch Film** is an open-source skill for coding agents. It helps you tell a product story through a user request, a decision and a visible result. The camera, typing, clicks, touch feedback and audio cues are editable in code.
 
-**v1.1.0 · No image model required.** Run `python scripts/preflight.py` in the skill directory to check local tools. Code, inline SVG and captions work without image or speech APIs. If rendering is unavailable, keep the editable project and rebuild instructions. Initial dependency and browser downloads may need network access.
+### What can I make without an image model?
+
+The **v1.2.0** starter draws the full 12-second interaction in code. A question appears in chunks, the pointer selects “Who does what”, a progress ring completes and the camera moves in as the action list opens. The timeline simulates a task without calling a live agent. The separate 40-second cake shop production uses generated images and music.
+
+| Available inputs | Approach |
+| --- | --- |
+| Product brief only | Build a clearly labeled simulation with text, SVG and UI motion |
+| Screenshots, recordings or audio | Check the selected assets and usage rights. A real recording requires actual footage |
+| Capture, illustration or speech tools | The host agent checks availability and consent. Cloud services are not included |
+| Rendering unavailable | Deliver an editable project and rebuild steps, or a storyboard and code if files cannot be written |
+
+**In WorkBuddy**, open Skills → SkillHub, search for `agent-launch-film`, install and try this prompt.
+
+> Make a 12-second demo of my meeting assistant. Check my tools, then show three frames covering input, choice and result. Render an MP4 if possible, otherwise keep the editable project.
+
+Run `python scripts/preflight.py` from the skill directory. It checks local tools and suggests a plan based on the files you specify and the capabilities the host reports. It cannot discover model permissions. Render a test frame to verify the setup.
+
+```sh
+python scripts/preflight.py --assets ../my-media --has screenshot --has speech_synthesis --voice
+```
+
+Use only flags for verified tools. Repeat `--assets` for selected files or folders. Folder checks cover the first level only. Add `--recording` for required live footage. Optional image generation uses `--has image_generation`. No flags defaults to code-only visuals and silent captions.
+
+**Before sharing**, redact private data, verify media rights and check dependency licenses. The first install may need network access. Local rendering uses CPU and disk. Full review requires FFmpeg, ffprobe and Pillow.
 
 ### Pick a starting point
 

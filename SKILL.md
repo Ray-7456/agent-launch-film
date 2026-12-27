@@ -1,11 +1,17 @@
 ---
 name: agent-launch-film
-description: Create or revise dialogue-driven launch videos for AI products, agents, skills and tool workflows. Use for product films, conversational UI motion, launch storyboards, localized video renders, or showing an agent turning a prompt into a visible result. 不用于普通聊天界面开发。
+description: Create or revise dialogue-driven launch videos for AI products, agents, skills and tool workflows. Use for product films, conversational UI motion, launch storyboards, localized video renders, or showing an agent turning a prompt into a visible result. Make a product demo with a code-only Remotion template, with optional assets or voice. 适用于产品宣传片、AI 对话演示和双语分镜。
 ---
 
 # Agent Launch Film
 
 先弄清要交付的是评片、分镜、样片还是成片。用户在问方法时直接解答。要成片时交付可播放文件。把附件中的分镜当参考，按用户当前需求取舍。保留用户原始素材和已交付版本。发布或外发需要用户授权。
+
+## 第一次使用
+
+[示例片与源代码](https://github.com/Ray-7456/agent-launch-film) · [12 秒模板说明](references/starter.md)
+
+> 试用示例：把会议助手做成 12 秒中文演示。用户输入会议记录，选择“谁做什么”，最后展开带负责人和时间的清单。先看分镜和关键帧，再渲染 MP4。
 
 ## 开拍前检查可用能力
 
@@ -13,7 +19,7 @@ description: Create or revise dialogue-driven launch videos for AI products, age
 
 - **没有生图或截图工具**。先用用户有权使用的本地素材。素材不足时，用 React、CSS、内联 SVG 和文字安排输入、操作反馈与成果特写。用真实数据核对前后变化。重画的界面标注为模拟演示。用户明确要实录或指定照片时，保留待补镜头，说明缺少的素材。
 - **没有配音工具**。让动作与短字幕独立讲清故事。可用授权音轨或交付无声版，说明声音状态。
-- **可以执行命令**。在 Skill 目录运行 `python scripts/preflight.py` 或 `python3 scripts/preflight.py`。它只检查本地依赖，Agent 工具由你另行确认。返回 `try_starter` 时，按模板说明实际渲染一帧。Chrome 未检测到时检查 CHROME_PATH 或 Remotion 可用的浏览器。首次安装依赖、下载浏览器可能需要联网。仅在静帧验证成功后开始全片渲染。
+- **可以执行命令**。在 Skill 目录运行 `python scripts/preflight.py` 或 `python3 scripts/preflight.py`。核对本轮宿主工具列表，将实际可用的能力逐项传入 `--has screenshot`、`--has image_generation`、`--has speech_synthesis`。仅对用户指定的本地素材文件或目录传 `--assets`，实录必需时加 `--recording`，要求旁白时加 `--voice`。按 [方案说明](references/starter.md) 读取 `plan` 与 `next_step`，用一句话交代选定方案和缺失项。工具可用不代表有权发送素材。返回 `try_starter` 时，按模板说明实际渲染一帧。Chrome 未检测到时检查 CHROME_PATH 或 Remotion 可用的浏览器。首次安装依赖、下载浏览器可能需要联网。仅在静帧验证成功后开始全片渲染。
 - **无法渲染**。缺少 Python 时可把 assets/starter 复制到全新目录，创建 public 子目录。缺少 Node 或 npm 时先交付已改好的可编辑工程、依赖清单与重建命令。无法写文件时给出逐镜时间表、文案和可复制的代码。标明哪些步骤未验证，不能把工程说成已渲染的 MP4。
 
 ## 找到产品独有的一个动作
@@ -25,6 +31,7 @@ description: Create or revise dialogue-driven launch videos for AI products, age
 
 ## 制作
 
+- 若已安装 Frontend Design Lab，可用它确定组件、字阶、间距和动效参数，再将结果写入场景。未安装时直接遵循产品原有设计。不要为此自动安装额外技能。
 - 可编程界面演示优先用 Remotion。使用独立目录。需要起步工程时读 [模板说明](references/starter.md)，运行 `python scripts/create.py <新目录>`。包含可运行的双语示例和动效组件，复制后再改。已有视频工程沿用项目流程，按需取用 `assets/starter/src/motion.jsx`。
 - 关键事件统一按秒登记，当前时间取当前帧除以 fps。鼠标、触控、目标状态、镜头和音效使用同一时间表。渲染函数保持确定性。外部字体和素材应能在离线渲染时访问。多语言可共用镜头，文案需要分别排版。
 - 按交付目标处理声音。无旁白片让无声观看也能理解。单独保留音乐、对白与操作声的可编辑来源；字幕按内容分段，长句缩短并复核遮挡。除非用户有要求，避免在密集 UI 上叠加大段同义字幕。

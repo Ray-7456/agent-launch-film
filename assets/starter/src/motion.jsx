@@ -31,9 +31,38 @@ export const trim = (t, s, d) => ({
   strokeDasharray: 1,
   strokeDashoffset: 1 - settle(t, s, d),
 });
+const splitter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+function lettersOf(text) {
+  return Array.from(splitter.segment(text), (part) => part.segment);
+}
+
+// Fixed time steps keep previews and exported frames identical, even out of order.
+export function Stream({ t, start, duration, text, steps = 9 }) {
+  const units = lettersOf(text);
+  const step = Math.floor(ramp(t, start, duration) * steps);
+  return units.slice(0, Math.ceil((step * units.length) / steps)).join("");
+}
+
+export function TaskProgress({ t, start, duration, label, color }) {
+  const progress = glide(t, start, duration);
+  return (
+    <div style={{ ...row, gap: 16, color, fontSize: 34, letterSpacing: 0 }}>
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="15" stroke="currentColor" opacity=".16" strokeWidth="3" />
+        <circle cx="18" cy="18" r="15" stroke="currentColor" strokeWidth="3"
+          transform="rotate(-90 18 18)" pathLength="1" strokeDasharray="1"
+          strokeDashoffset={1 - progress} opacity={progress > 0 ? 1 : 0} />
+        <path d="M11 18l5 5 9-10" stroke="currentColor" strokeWidth="3"
+          strokeLinecap="round" strokeLinejoin="round" {...trim(t, start + duration * .75, duration * .25)} />
+      </svg>
+      {label}
+    </div>
+  );
+}
+
 export function Typing({ t, text, beats, caret = "#ef4b16", stop = Infinity }) {
   const elapsed = beats.filter((b) => t >= b).length;
-  const letters = Array.from(text);
+  const letters = lettersOf(text);
   return (
     <span style={{ whiteSpace: "pre" }}>
       {letters
