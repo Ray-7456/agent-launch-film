@@ -2,7 +2,7 @@
 
 **把一段对话拍成产品发布片。** · **Turn a conversation into a product film.**
 
-[中文](#中文) · [English](#english) · [下载 Skill / Download skill](https://github.com/Ray-7456/agent-launch-film/releases/download/v1.0.0/agent-launch-film.zip) · [示例源码 / Film source](examples/frontend-design-lab/)
+[中文](#中文) · [English](#english) · [下载 Skill / Download skill](https://github.com/Ray-7456/agent-launch-film/releases/download/v1.1.0/agent-launch-film.zip) · [示例源码 / Film source](examples/frontend-design-lab/)
 
 | 中文 ·《高级一点？》 | English · *Make it fancy?* |
 | :---: | :---: |
@@ -19,6 +19,8 @@ Silent previews. Click either image for the full film with sound. **40 s · 1080
 同一句话，可以是温柔的奶白色、俏皮的粉红色，也可以是浓郁的酒红色。片里的店主选了第三种，又问了一句「手机上能直接预订吗？」最后，观众看见顾客用手机选了下午三点，取货回执上也写着 **15:00**。
 
 **Agent Launch Film** 是给编程助手用的开源 Skill。它帮助你把用户的问题、关键选择和最终结果拍成一条连贯的产品演示。镜头、打字、点击、触屏反馈和音效都可以用代码调整。
+
+**v1.1.0 · 无需生图模型。** 在 Skill 目录运行 `python scripts/preflight.py` 检查本地工具。没有图片或配音服务也可用代码、SVG 和字幕完成演示。渲染环境不完整时保留可编辑工程与重建步骤。首次安装 npm 依赖或浏览器可能需要联网。
 
 ### 选择一个起点
 
@@ -57,6 +59,8 @@ npm run build -- ZH
 Three designs answer the same brief. The owner picks a deep red palette and asks whether customers can pre-order on their phones. Watch the time on the receipt. It matches the **3 PM** slot the customer tapped.
 
 **Agent Launch Film** is an open-source skill for coding agents. It helps you tell a product story through a user request, a decision and a visible result. The camera, typing, clicks, touch feedback and audio cues are editable in code.
+
+**v1.1.0 · No image model required.** Run `python scripts/preflight.py` in the skill directory to check local tools. Code, inline SVG and captions work without image or speech APIs. If rendering is unavailable, keep the editable project and rebuild instructions. Initial dependency and browser downloads may need network access.
 
 ### Pick a starting point
 
