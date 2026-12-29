@@ -1,96 +1,52 @@
-const { bundle } = require("@remotion/bundler");
-const {
-  openBrowser,
-  selectComposition,
-  renderStill,
-  renderMedia,
-} = require("@remotion/renderer");
-const fs = require("fs"),
-  path = require("path"),
-  story = require("./src/story.json");
-const { keys, send, choice, finish } = story.timing;
-const times = [...keys, send, choice, finish, story.seconds];
-if (
-  !keys.length ||
-  times.some(
-    (v, i) => !Number.isFinite(v) || v < 0 || (i > 0 && v <= times[i - 1]),
-  )
-)
-  throw Error("Expected increasing times in seconds");
-const checking = process.argv[2] === "check";
-const languages = process.argv[3]
-  ? process.argv[3].split(",")
-  : Object.keys(story.languages);
-const seconds = process.argv[4]
-  ? process.argv[4].split(",").map(Number)
-  : [
-      send - 0.15,
-      send + 0.72,
-      choice - 0.3,
-      choice + 0.12,
-      choice + (finish - choice) * 0.20,
-      choice + (finish - choice) * 0.37,
-      finish - 0.35,
-      story.seconds - 0.3,
-    ];
-if (seconds.some((v) => !Number.isFinite(v) || v < 0 || v >= story.seconds))
-  throw Error("Sample outside timeline");
-for (const k of languages) {
-  if (!/^[a-zA-Z0-9-]+$/.test(k) || !story.languages[k])
-    throw Error("Unknown language");
-  if (story.languages[k].choices.length !== 3)
-    throw Error("The sample layout supports three options");
+const {bundle} = require("@remotion/bundler");
+const {openBrowser, selectComposition, renderStill, renderMedia} = require("@remotion/renderer");
+const fs = require("fs");
+const path = require("path");
+const story = require("./src/story.json");
+const validate = new (require("ajv"))({strictRequired:false}).compile(require("./film.schema.json"));
+if (!validate(story)) throw Error(JSON.stringify(validate.errors));
+const fps = story.fps || 30;
+const check = process.argv[2] === "check";
+const frames = new Set();
+let last = 0;
+for (const s of story.scenes) {
+  const end = Math.round(s.end * fps);
+  if (end <= last) throw Error("Each scene needs at least one frame");
+  if (s.chart && (s.design==="ring" ? s.chart.length>3||!s.chart.some(x=>x.value) :
+    s.design==="line" ? s.chart.length<2 : s.chart.length>6)) throw Error("Invalid chart for design");
+  if (s.visual === "type" && !s.copy) throw Error("A type shot needs copy");
+  for (const frame of [Math.min(last+3,end-1), Math.floor((last+end-1)/2), end-1]) frames.add(frame);
+  last = end;
 }
-(async () => {
-  const winChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-  const browserExecutable =
-    process.env.CHROME_PATH ||
-    (fs.existsSync(winChrome) ? winChrome : undefined);
-  const serveUrl = await bundle({ entryPoint: path.resolve("src/index.jsx") });
-  const browser = await openBrowser("chrome", { browserExecutable });
+for (const name of [story.audio,...story.scenes.map(s=>s.media)].filter(Boolean)) {
+  const root = fs.realpathSync("public") + path.sep;
+  const file = fs.realpathSync(path.join("public",name));
+  if (!file.startsWith(root) || !fs.statSync(file).isFile()) throw Error("Invalid asset: " + name);
+}
+async function run() {
+  const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+  const browserExecutable = process.env.CHROME_PATH || (fs.existsSync(chrome) ? chrome : undefined);
+  const dir = check ? "proof" : "film";
+  const outputLocation = path.join(dir,"film.mp4");
+  if (!check && fs.existsSync(outputLocation)) throw Error("Archive previous film first");
+  fs.mkdirSync(dir,{recursive:true});
+  const serveUrl = await bundle({entryPoint:path.resolve("src/index.jsx")});
+  const browser = await openBrowser("chrome",{browserExecutable});
   try {
-    const dir = checking ? "proof" : "film";
-    fs.mkdirSync(dir, { recursive: true });
-    for (const k of languages) {
-      const opts = { serveUrl, browserExecutable, puppeteerInstance: browser };
-      const composition = await selectComposition({ ...opts, id: "Demo-" + k });
-      if (checking) {
-        for (const s of seconds) {
-          const frame = Math.min(
-            composition.durationInFrames - 1,
-            Math.round(s * story.fps),
-          );
-          await renderStill({
-            ...opts,
-            composition,
-            frame,
-            scale: 0.5,
-            output: path.join(dir, k + "-" + s + ".png"),
-          });
-        }
-      } else {
-        const outputLocation = path.join(dir, "demo-" + k + ".mp4");
-        if (fs.existsSync(outputLocation))
-          throw Error(
-            "Choose a new output path or archive the earlier render: " +
-              outputLocation,
-          );
-        await renderMedia({
-          ...opts,
-          composition,
-          codec: "h264",
-          pixelFormat: "yuv420p",
-          crf: 16,
-          jpegQuality: 97,
-          concurrency: Number(process.env.WORKERS) || 4,
-          outputLocation,
-        });
-      }
-    }
-  } finally {
-    await browser.close({ silent: true });
+    const opts = {serveUrl,browserExecutable,puppeteerInstance:browser};
+    const composition = await selectComposition({...opts,id:"Film"});
+    if (check) {
+      for (const frame of frames) await renderStill({...opts,composition,frame,
+        scale:.5,output:path.join(dir,frame+".png")});
+    } else await renderMedia({...opts,composition,codec:"h264",pixelFormat:"yuv420p",
+      crf:16,concurrency:Number(process.env.WORKERS)||4,outputLocation});
+  } finally { await browser.close({silent:true}); }
+  if (!check && (story.cues || story.soundtrack)) {
+    const python=process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+    const result=require("node:child_process").spawnSync(python,
+      ["-X","utf8","scripts/mix.py","src/story.json",outputLocation,"public","film/master"],
+      {stdio:"inherit"});
+    if (result.status!==0) throw Error("Picture only. Fix the audio inputs and rerun scripts/mix.py in a fresh output directory.");
   }
-})().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

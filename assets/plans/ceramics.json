@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "kind": "physical",
+  "subject": "陶杯",
+  "goal": "表现手工拉坯留下的纹理",
+  "audience": "手工器物爱好者",
+  "mustCover": [
+    "杯壁纹理"
+  ],
+  "width": 1080,
+  "height": 1920,
+  "scenes": [
+    {
+      "end": 3,
+      "visual": "photo",
+      "media": "clay.jpg",
+      "source": "用户提供的杯壁微距照",
+      "visible": "釉面透出的指纹",
+      "motion": "定镜留给观众看釉面高光",
+      "covers": [
+        "杯壁纹理"
+      ]
+    },
+    {
+      "end": 6,
+      "visual": "footage",
+      "media": "wheel.mp4",
+      "source": "用户提供的工作室视频",
+      "visible": "拉坯时手指停下，轮盘继续旋转",
+      "motion": "沿用原片运动",
+      "copy": "手留下的弧线"
+    }
+  ]
+}

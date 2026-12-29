@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import sys
 
-TOOLS = ("image_generation", "screenshot", "speech_synthesis")
+TOOLS = ("image_generation", "screenshot", "speech_synthesis", "video_generation", "render_3d", "music_generation", "sfx_generation", "render_service", "vision")
 MEDIA = {
     "image": {".png", ".jpg", ".jpeg", ".webp", ".svg", ".avif"},
     "video": {".mp4", ".mov", ".webm", ".mkv"},
@@ -37,27 +37,42 @@ def inventory(paths):
     return dict(counts)
 
 
-def plan(host, media, recording=False, voice=False):
+def plan(host, media, recording=False, voice=False, ui=False):
     if recording:
         # Screenshots and generated illustrations cannot prove a real interaction.
         visual = "verify_recording" if media.get("video") else "request_recording"
     elif media.get("image") or media.get("video"):
         visual = "review_local_assets"
-    elif host["screenshot"]:
+    elif ui and host["screenshot"]:
         visual = "capture_authorized_ui"
     else:
         visual = "code_only"
-    sound = "review_local_audio" if media.get("audio") else "silent_captions"
-    if voice and not media.get("audio"):
+    sound = "review_local_audio" if media.get("audio") else "bundled_score_and_fx"
+    if voice:
         sound = "plan_narration" if host["speech_synthesis"] else "request_voice_or_caption_draft"
     return {
         "visual": visual,
+        "picture_base": "local_media_or_svg",
+        "sound_base": "bundled_score_and_fx",
+        "available_extras": [name for name in ("video_generation","render_3d","music_generation",
+                             "sfx_generation","speech_synthesis") if host.get(name)
+                             and not (recording and name in ("video_generation","render_3d"))],
         "sound": sound,
         "optional_illustrations": host["image_generation"] and not recording,
     }
 
 
-def inspect(available=(), assets=(), recording=False, voice=False):
+def has_kit():
+    kit = Path(__file__).resolve().parents[1]/"assets/sound/kit"
+    try:
+        index = json.loads((kit/"instruments.json").read_text(encoding="utf8"))
+        kit_ready = len(index)==26 and all((kit/(k+".wav")).stat().st_size>44 for k in index)
+    except (OSError, ValueError, TypeError):
+        kit_ready = False
+    return kit_ready
+
+
+def inspect(available=(), assets=(), recording=False, voice=False, ui=False):
     tools = {name: bool(shutil.which(name)) for name in ("node", "npm", "ffmpeg", "ffprobe")}
     explicit = os.getenv("CHROME_PATH")
     candidates = ["C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -76,7 +91,15 @@ def inspect(available=(), assets=(), recording=False, voice=False):
         step = "fix_chrome_path"
     else:
         step = "try_starter"
+    if step == "project_handoff" and host.get("render_service"):
+        step = "verify_authorized_render_service"
+    kit_ready = has_kit()
     return {
+        "composition_kit_present": kit_ready,
+        "can_compose_locally": kit_ready and Path(__file__).with_name("compose.cjs").is_file()
+                               and tools["node"] and tools["ffmpeg"] and tools["ffprobe"] and python_ok,
+        "can_mix_locally": tools["ffmpeg"] and tools["ffprobe"] and python_ok,
+        "visual_review": "inspect_frames" if host["vision"] else "human_review_needed",
         "tools": tools, "python_3_10_or_newer": python_ok, "pillow": pillow,
         "local_chrome_detected": chrome, "next_step": step,
         "review_tools_present": tools["ffmpeg"] and tools["ffprobe"] and pillow,
@@ -84,7 +107,7 @@ def inspect(available=(), assets=(), recording=False, voice=False):
         "visual_default": "code_only",
         "reported_by_agent": host,
         "media_candidates": media,
-        "plan": plan(host, media, recording, voice),
+        "plan": plan(host, media, recording, voice, ui),
     }
 
 
@@ -95,10 +118,11 @@ def main():
     parser.add_argument("--assets", type=Path, action="append", default=[],
                         help="Local media file or folder, non-recursive. Repeat as needed.")
     parser.add_argument("--recording", action="store_true", help="Real footage required")
+    parser.add_argument("--ui", action="store_true", help="Interface footage fits this brief")
     parser.add_argument("--voice", action="store_true", help="Narration requested")
     args = parser.parse_args()
     try:
-        report = inspect(args.has, args.assets, args.recording, args.voice)
+        report = inspect(args.has, args.assets, args.recording, args.voice, args.ui)
     except (ValueError, OSError):
         parser.error("Use existing, readable local media files or folders without symlinks.")
     print(json.dumps(report, indent=2))

@@ -15,10 +15,10 @@ class PreflightTests(unittest.TestCase):
         report = pf.inspect()
         self.assertFalse(any(report["reported_by_agent"].values()))
         self.assertEqual(report["plan"]["visual"], "code_only")
-        self.assertEqual(report["plan"]["sound"], "silent_captions")
+        self.assertEqual(report["plan"]["sound"], "bundled_score_and_fx")
 
     def test_reported_tools(self):
-        plan = pf.inspect(pf.TOOLS, voice=True)["plan"]
+        plan = pf.inspect(pf.TOOLS, voice=True, ui=True)["plan"]
         self.assertEqual(plan["visual"], "capture_authorized_ui")
         self.assertTrue(plan["optional_illustrations"])
         self.assertEqual(plan["sound"], "plan_narration")

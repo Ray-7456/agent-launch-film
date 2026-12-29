@@ -1,0 +1,238 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Agent Launch Film",
+    "subtitle": "商业宣传片制作  /  Picture and sound",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    },
+    "views": [
+      {
+        "id": "audio",
+        "label": "声音制作",
+        "focus": [
+          "tools",
+          "tracks",
+          "cues",
+          "mix",
+          "join",
+          "qc"
+        ],
+        "note": "先核对素材来源，在分镜时间轴上安排环境声和动作音，再混音并检查编码后的交付文件。"
+      },
+      {
+        "id": "image",
+        "label": "画面制作",
+        "focus": [
+          "brief",
+          "board",
+          "assets",
+          "graphics",
+          "render",
+          "join",
+          "qc"
+        ],
+        "note": "选择可用画面与备选实现，完成渲染后复核音画同步。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "plan",
+      "label": "导演 / Direction"
+    },
+    {
+      "id": "picture",
+      "label": "画面 / Picture"
+    },
+    {
+      "id": "audio",
+      "label": "声音 / Sound"
+    },
+    {
+      "id": "finish",
+      "label": "交付 / Master"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "brief",
+      "lane": "plan",
+      "col": 0,
+      "label": "Film Director",
+      "sublabel": "受众与必讲内容",
+      "width": 162,
+      "type": "frontend"
+    },
+    {
+      "id": "tools",
+      "lane": "plan",
+      "col": 1,
+      "label": "Capability check",
+      "sublabel": "工具与素材核验",
+      "width": 162,
+      "type": "frontend"
+    },
+    {
+      "id": "board",
+      "lane": "plan",
+      "col": 2,
+      "label": "Storyboard",
+      "sublabel": "镜头与声音时间表",
+      "width": 162,
+      "type": "frontend"
+    },
+    {
+      "id": "assets",
+      "lane": "picture",
+      "col": 1,
+      "label": "Visual sources",
+      "sublabel": "实拍 · 图形 · 可选生成",
+      "width": 162,
+      "type": "backend"
+    },
+    {
+      "id": "graphics",
+      "lane": "picture",
+      "col": 2,
+      "label": "Motion Design Lab",
+      "sublabel": "排版 · 数据 · 运动",
+      "width": 162,
+      "type": "backend"
+    },
+    {
+      "id": "render",
+      "lane": "picture",
+      "col": 3,
+      "label": "Picture edit",
+      "sublabel": "逐帧渲染与备选画面",
+      "width": 162,
+      "type": "backend"
+    },
+    {
+      "id": "tracks",
+      "lane": "audio",
+      "col": 1,
+      "label": "Sound sources",
+      "sublabel": "配乐 · 现场声 · 人声",
+      "width": 162,
+      "type": "messagebus"
+    },
+    {
+      "id": "cues",
+      "lane": "audio",
+      "col": 2,
+      "label": "Sound Design Lab",
+      "sublabel": "本地编曲 · 同步音效",
+      "width": 162,
+      "type": "messagebus"
+    },
+    {
+      "id": "mix",
+      "lane": "audio",
+      "col": 3,
+      "label": "Final mix",
+      "sublabel": "混音 · 让位 · 响度",
+      "width": 162,
+      "type": "messagebus"
+    },
+    {
+      "id": "join",
+      "lane": "finish",
+      "col": 3,
+      "label": "Sync",
+      "sublabel": "音画合成",
+      "width": 162,
+      "type": "database"
+    },
+    {
+      "id": "qc",
+      "lane": "finish",
+      "col": 4,
+      "label": "Quality check",
+      "sublabel": "解码 · 抽帧 · 试听",
+      "width": 162,
+      "type": "database"
+    },
+    {
+      "id": "out",
+      "lane": "finish",
+      "col": 5,
+      "label": "Delivery",
+      "sublabel": "成片与工程",
+      "width": 162,
+      "type": "database"
+    }
+  ],
+  "edges": [
+    {
+      "id": "brief-tools",
+      "from": "brief",
+      "to": "tools"
+    },
+    {
+      "id": "tools-board",
+      "from": "tools",
+      "to": "board"
+    },
+    {
+      "id": "tools-assets",
+      "from": "tools",
+      "to": "assets"
+    },
+    {
+      "id": "tools-tracks",
+      "from": "tools",
+      "to": "tracks"
+    },
+    {
+      "id": "assets-graphics",
+      "from": "assets",
+      "to": "graphics"
+    },
+    {
+      "id": "graphics-render",
+      "from": "graphics",
+      "to": "render"
+    },
+    {
+      "id": "tracks-cues",
+      "from": "tracks",
+      "to": "cues"
+    },
+    {
+      "id": "cues-mix",
+      "from": "cues",
+      "to": "mix"
+    },
+    {
+      "id": "board-graphics",
+      "from": "board",
+      "to": "graphics"
+    },
+    {
+      "id": "render-join",
+      "from": "render",
+      "to": "join"
+    },
+    {
+      "id": "mix-join",
+      "from": "mix",
+      "to": "join"
+    },
+    {
+      "id": "join-qc",
+      "from": "join",
+      "to": "qc"
+    },
+    {
+      "id": "qc-out",
+      "from": "qc",
+      "to": "out"
+    }
+  ]
+}

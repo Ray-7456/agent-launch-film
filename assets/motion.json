@@ -1,0 +1,142 @@
+[
+  {
+    "design": "line",
+    "visual": "chart",
+    "kinds": [
+      "pitch",
+      "education",
+      "brand"
+    ],
+    "needs": [
+      "series"
+    ],
+    "purpose": "用同口径的时间序列展示变化",
+    "sound": "land",
+    "optional": {}
+  },
+  {
+    "design": "ring",
+    "visual": "chart",
+    "kinds": [
+      "pitch",
+      "education"
+    ],
+    "needs": [
+      "distribution"
+    ],
+    "purpose": "最多三组互斥数据，明确分母",
+    "sound": "air",
+    "optional": {}
+  },
+  {
+    "design": "roster",
+    "visual": "type",
+    "kinds": [
+      "pitch",
+      "portrait",
+      "event",
+      "brand"
+    ],
+    "needs": [
+      "names"
+    ],
+    "purpose": "一至四组姓名和角色。无授权肖像时只用文字",
+    "sound": "brush",
+    "optional": {}
+  },
+  {
+    "design": "spotlight",
+    "visual": "photo",
+    "kinds": [
+      "*"
+    ],
+    "needs": [
+      "image"
+    ],
+    "purpose": "完整展示真实产品或原始图片",
+    "sound": "turn",
+    "optional": {
+      "render_3d": "有授权模型和实测 WebGL 时另做三维特写"
+    }
+  },
+  {
+    "visual": "footage",
+    "kinds": [
+      "*"
+    ],
+    "needs": [
+      "video"
+    ],
+    "purpose": "从原片剪出主体动作，保留可用现场声",
+    "sound": "original",
+    "optional": {
+      "vision": "逐帧核对人物和动作"
+    }
+  },
+  {
+    "visual": "ui",
+    "kinds": [
+      "software"
+    ],
+    "needs": [
+      "image"
+    ],
+    "purpose": "完整截图配操作依据",
+    "sound": "brush",
+    "optional": {
+      "screenshot": "使用获准的页面截图"
+    }
+  },
+  {
+    "design": "sculpt",
+    "visual": "type",
+    "kinds": [
+      "physical",
+      "brand",
+      "abstract",
+      "pitch"
+    ],
+    "needs": [],
+    "purpose": "用矢量截面组织抽象形态，不代替实拍",
+    "sound": "land",
+    "optional": {
+      "render_3d": "有可验证的几何数据时再升为三维"
+    }
+  },
+  {
+    "design": "weave",
+    "visual": "type",
+    "kinds": [
+      "*"
+    ],
+    "needs": [],
+    "purpose": "用汇聚线条表达关系，只用于合适的主题",
+    "sound": "air",
+    "optional": {
+      "video_generation": "可选授权概念镜头"
+    }
+  },
+  {
+    "design": "wordmark",
+    "visual": "type",
+    "kinds": [
+      "*"
+    ],
+    "needs": [],
+    "purpose": "品牌主张与落版。标志可选",
+    "sound": "tail",
+    "optional": {
+      "image_generation": "可选原创背景，保留真实标志"
+    }
+  },
+  {
+    "visual": "type",
+    "kinds": [
+      "*"
+    ],
+    "needs": [],
+    "purpose": "短句、引语、原始事实",
+    "sound": "room",
+    "optional": {}
+  }
+]

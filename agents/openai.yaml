@@ -1,4 +1,4 @@
 interface:
-  display_name: "Agent Launch Film"
-  short_description: "制作以用户对话、工具调用和可见成果为主线的产品发布短片"
-  default_prompt: "使用 $agent-launch-film，把我的产品工作流做成一条对话驱动的演示短片。"
+  display_name: "Agent Launch Film · 宣传片导演"
+  short_description: "从商业计划书、品牌素材或人物故事出发，策划分镜、制作并复核宣传片"
+  default_prompt: "使用 $agent-launch-film，按我的受众和素材选择叙事与镜头，制作一部宣传片。"

@@ -1,0 +1,564 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Film brief and timed storyboard v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "audience": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "goal": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "mustCover": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 2,
+      "multipleOf": 2
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 2,
+      "multipleOf": 2
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120
+    },
+    "audio": {
+      "type": "string",
+      "pattern": "^(?!\\.)(?!.*\\/\\.)(?!.*//)[^:\\\\?#%<>|\"*\\u0000-\\u001f/][^:\\\\?#%<>|\"*\\u0000-\\u001f]*$"
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "visible": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "motion": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "copy": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "sound": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "uiReason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "visual": {
+            "enum": [
+              "type",
+              "graphic",
+              "photo",
+              "footage",
+              "chart",
+              "ui"
+            ]
+          },
+          "media": {
+            "type": "string",
+            "pattern": "^(?!\\.)(?!.*\\/\\.)(?!.*//)[^:\\\\?#%<>|\"*\\u0000-\\u001f/][^:\\\\?#%<>|\"*\\u0000-\\u001f]*$"
+          },
+          "chart": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 24
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "motif": {
+            "enum": [
+              "waves",
+              "orbit"
+            ]
+          },
+          "design": {
+            "enum": [
+              "weave",
+              "sculpt",
+              "wordmark",
+              "line",
+              "ring",
+              "roster",
+              "spotlight"
+            ]
+          },
+          "eyebrow": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "caption": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "palette": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "highlight": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "wipe": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          }
+        },
+        "required": [
+          "end",
+          "visible",
+          "motion",
+          "visual"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "visual": {
+                      "enum": [
+                        "photo",
+                        "footage",
+                        "ui"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "media"
+                  ],
+                  "properties": {
+                    "design": {
+                      "const": "wordmark"
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "required": [
+                        "design"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "required": [
+                "media",
+                "source"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "media"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "visual": {
+                  "const": "chart"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "chart",
+                "source",
+                "unit"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "chart"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "unit"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "visual": {
+                  "const": "graphic"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "motif"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "motif"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ]
+            },
+            "then": {
+              "required": [
+                "copy"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "roster"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "type"
+                }
+              },
+              "required": [
+                "rows"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "weave"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "type"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "sculpt"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "type"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "line"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "chart"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "ring"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "chart"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "wordmark"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "type"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "design"
+              ],
+              "properties": {
+                "design": {
+                  "const": "spotlight"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "const": "photo"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "file",
+          "at"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "voice",
+              "music",
+              "ambience",
+              "sfx"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "length": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "db": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 18
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "offset": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fadeIn": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fadeOut": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "soundtrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "style"
+      ],
+      "properties": {
+        "style": {
+          "enum": [
+            "pulse",
+            "intimate",
+            "drive"
+          ]
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 160
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "foley": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "required": [
+    "version",
+    "kind",
+    "subject",
+    "audience",
+    "goal",
+    "mustCover",
+    "scenes"
+  ],
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "audio",
+          "cues"
+        ]
+      },
+      {
+        "required": [
+          "audio",
+          "soundtrack"
+        ]
+      }
+    ]
+  }
+}

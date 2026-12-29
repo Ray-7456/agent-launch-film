@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "kind": "event",
+  "audience": "设计展观众",
+  "subject": "折光展（虚构）",
+  "goal": "邀请观众参加开幕",
+  "mustCover": [
+    "展名",
+    "日期"
+  ],
+  "scenes": [
+    {
+      "end": 3.6,
+      "visual": "type",
+      "design": "sculpt",
+      "eyebrow": "01 / FORM",
+      "copy": "一根线，\n多少种形态？",
+      "visible": "线条构成旋转曲面",
+      "motion": "截面扭转",
+      "wipe": "#f5f3ed"
+    },
+    {
+      "end": 7.2,
+      "visual": "type",
+      "design": "wordmark",
+      "palette": [
+        "#f5f3ed",
+        "#142239",
+        "#1244bd"
+      ],
+      "copy": "折光  /  FORM",
+      "caption": "七月十二日开幕",
+      "covers": [
+        "展名",
+        "日期"
+      ],
+      "visible": "展名与开幕日期",
+      "motion": "字形展开后停留"
+    }
+  ],
+  "cues": [
+    {
+      "file": "@score",
+      "role": "music",
+      "at": 0,
+      "fadeIn": 0.24,
+      "fadeOut": 0.75
+    },
+    {
+      "file": "@air",
+      "role": "sfx",
+      "at": 3.17,
+      "db": -16
+    }
+  ]
+}
