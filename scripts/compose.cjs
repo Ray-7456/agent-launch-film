@@ -12,10 +12,21 @@ const catalog = Object.keys(instruments);
 const samples = new Map();
 function pcm(key) {
   if (!samples.has(key)) {
-    const b = fs.readFileSync(path.join(bank,key+'.wav'));
-    if (b.toString('ascii',36,40)!=='data'||b.readUInt32LE(24)!==R||b.readUInt16LE(34)!==16)
-      throw Error('Unexpected kit format: '+key);
-    samples.set(key,Float32Array.from(new Int16Array(b.buffer,b.byteOffset+44,(b.length-44)/2),n=>n/32768));
+    const wav = path.join(bank,key+'.wav');
+    let raw;
+    if(fs.existsSync(wav)){
+      const b = fs.readFileSync(wav);
+      if(b.toString('ascii',36,40)!=='data'||b.readUInt32LE(24)!==R||b.readUInt16LE(34)!==16)
+        throw Error('Unexpected kit format: '+key);
+      raw = b.subarray(44);
+    }else{
+      // SkillHub distributes the same samples in lossless ALAC containers.
+      raw = require('node:child_process').execFileSync('ffmpeg',[
+        '-v','error','-nostdin','-i',path.join(bank,key+'.m4a'),
+        '-ar',String(R),'-ac','1','-f','s16le','-'
+      ],{windowsHide:true});
+    }
+    samples.set(key,Float32Array.from(new Int16Array(raw.buffer,raw.byteOffset,raw.length/2),n=>n/32768));
   }
   return samples.get(key);
 }

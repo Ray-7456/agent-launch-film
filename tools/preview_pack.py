@@ -3,6 +3,24 @@ from pathlib import Path
 import argparse
 import zipfile
 import re
+import subprocess
+import io
+import tempfile
+import wave
+
+
+def alac(source, folder):
+    """SkillHub accepts M4A. Verify exact PCM before shipping an ALAC sample."""
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        target = Path(tmp)/"sample.m4a"
+        ffmpeg = ["ffmpeg", "-v", "error", "-nostdin"]
+        subprocess.run([*ffmpeg, "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "alac", target],
+                       input=source, check=True)
+        raw = subprocess.check_output([*ffmpeg, "-i", target, "-f", "s16le", "-"])
+        with wave.open(io.BytesIO(source), "rb") as w:
+            if w.getsampwidth()!=2 or raw!=w.readframes(w.getnframes()):
+                raise ValueError("Lossless audio verification failed")
+        return target.read_bytes()
 
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -50,7 +68,13 @@ if args.release:
                 version = re.search(r'  version: "([^"]+)"',text).group(1)
                 header = f"slug: agent-launch-film\nversion: {version}\ndisplayName: Agent Launch Film · 商业宣传片导演\nsummary: {summary}\n"
                 data = text.replace("---\nname:", "---\n"+header+"name:",1).encode("utf8")
+            if name.endswith(".wav"):
+                name = name[:-4]+".m4a"
+                data = alac(data,dst)
             z.writestr(name,data)
     with zipfile.ZipFile(hub) as z:
         assert z.testzip() is None
+        assert len(z.namelist())==len(files) and sum(v.file_size for v in z.infolist())<=10*1024*1024
+        assert sum(n.endswith(".m4a") for n in z.namelist())==33
+        z.extractall(dst/"hub")
     print(hub,hub.stat().st_size)

@@ -66,7 +66,9 @@ def has_kit():
     kit = Path(__file__).resolve().parents[1]/"assets/sound/kit"
     try:
         index = json.loads((kit/"instruments.json").read_text(encoding="utf8"))
-        kit_ready = len(index)==26 and all((kit/(k+".wav")).stat().st_size>44 for k in index)
+        kit_ready = len(index)==26 and all(
+            any(p.is_file() and p.stat().st_size>44 for p in (kit/(k+".wav"),kit/(k+".m4a")))
+            for k in index)
     except (OSError, ValueError, TypeError):
         kit_ready = False
     return kit_ready

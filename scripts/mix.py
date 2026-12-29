@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 BANK = Path(__file__).resolve().parents[1] / "assets/sound"
-PRESETS = {"@score": "score.m4a", "@city": "city.m4a", "@pulse": "pulse.m4a", **{"@"+x: x+".wav" for x in ("land","air","brush","turn")}}
+PRESETS = {"@score": "score.m4a", "@city": "city.m4a", "@pulse": "pulse.m4a", **{"@"+x: x+(".wav" if (BANK/(x+".wav")).exists() else ".m4a") for x in ("land","air","brush","turn")}}
 ROLES = ("music", "ambience", "voice", "sfx")
 
 
