@@ -96,9 +96,11 @@ def inspect(available=(), assets=(), recording=False, voice=False, ui=False):
     if step == "project_handoff" and host.get("render_service"):
         step = "verify_authorized_render_service"
     kit_ready = has_kit()
+    can_synthesize = Path(__file__).with_name("synthesize.js").is_file() and tools["node"]
     return {
         "composition_kit_present": kit_ready,
-        "can_compose_locally": kit_ready and Path(__file__).with_name("compose.cjs").is_file()
+        "can_synthesize_bank": can_synthesize,
+        "can_compose_locally": (kit_ready or can_synthesize) and Path(__file__).with_name("compose.cjs").is_file()
                                and tools["node"] and tools["ffmpeg"] and tools["ffprobe"] and python_ok,
         "can_mix_locally": tools["ffmpeg"] and tools["ffprobe"] and python_ok,
         "visual_review": "inspect_frames" if host["vision"] else "human_review_needed",

@@ -9,6 +9,16 @@
 下载并解压一个版本，将含 SKILL.md 的文件夹放入 Agent 的技能目录。两个版本共用同一套渲染与编曲脚本，DSH 版补充了分步执行提示。
 Unzip one edition into your agent’s skills directory. Both use the same renderer and sampler. The DSH edition adds step-by-step instructions.
 
+### [SkillHub](https://skillhub.cn/skills/user_b00e77cf/agent-launch-film) · 源码版 / Source edition
+
+SkillHub 版在新建工程时用 Node.js 离线合成 26 个音色和 4 个音效，不附带录音文件。要使用原始乐器采样和 3 首备用配乐，请下载上方 v2.0.0 通用版 ZIP，保留压缩包原样，从 SkillHub 版根目录执行下方命令。若使用 DSH 版 ZIP，请替换文件名。
+
+The SkillHub edition synthesizes 26 instrument sounds and four effects locally. For recorded samples and three library tracks, pass the original GitHub v2.0.0 standard or DSH ZIP to the SkillHub project creator. It verifies the archive and imports only audio files.
+
+```sh
+python scripts/create.py ../my-film --sound-pack ../agent-launch-film.zip
+```
+
 ## 画面与声音 · Picture and sound
 
 ![宣传片导演、画面、声音与交付流程 / Direction, picture, sound and delivery](docs/av.png)

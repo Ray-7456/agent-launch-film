@@ -3,24 +3,7 @@ from pathlib import Path
 import argparse
 import zipfile
 import re
-import subprocess
-import io
-import tempfile
-import wave
-
-
-def alac(source, folder):
-    """SkillHub accepts M4A. Verify exact PCM before shipping an ALAC sample."""
-    with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        target = Path(tmp)/"sample.m4a"
-        ffmpeg = ["ffmpeg", "-v", "error", "-nostdin"]
-        subprocess.run([*ffmpeg, "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "alac", target],
-                       input=source, check=True)
-        raw = subprocess.check_output([*ffmpeg, "-i", target, "-f", "s16le", "-"])
-        with wave.open(io.BytesIO(source), "rb") as w:
-            if w.getsampwidth()!=2 or raw!=w.readframes(w.getnframes()):
-                raise ValueError("Lossless audio verification failed")
-        return target.read_bytes()
+import json
 
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
@@ -57,24 +40,44 @@ for key in ["agent-launch-film","agent-launch-film-dsh"]:
     print(output,output.stat().st_size)
 
 if args.release:
+    store_note = ("SkillHub 源码版默认在新建工程时用 Node.js 离线合成 26 个乐器音色与 4 个音效。"
+                  "使用 create.py 创建工程后，从该工程目录运行混音脚本。不要在 Skill 目录直接混音。"
+                  "本包不附带音频文件。如需原版录音采样或三首备用配乐，使用已下载的 "
+                  "[GitHub v2.0.0](https://github.com/Ray-7456/agent-launch-film/releases/tag/v2.0.0) "
+                  "通用版或 DSH 安装包，在 create.py 命令中添加 --sound-pack ../agent-launch-film.zip。"
+                  "仅从校验通过的压缩包导入音频。无扩展包时，180 秒以内用 --music compose，超长片请提供授权音轨或分段制作。")
     # Store-specific frontmatter belongs only in the upload archive.
     hub = dst/"agent-launch-film-skillhub.zip"
     summary = "把商业计划书、品牌照片或采访素材做成有画面、有配乐的宣传片。试试说「用这份计划书做一支 40 秒路演片，保留市场、团队和融资用途，先给我分镜」。支持本地编曲、转场音效和旁白混音，无需生图或音乐模型。渲染需 Python、Node、Chrome 和 FFmpeg。源码与示例 https://github.com/Ray-7456/agent-launch-film"
     with zipfile.ZipFile(dst/"agent-launch-film.zip") as src, zipfile.ZipFile(hub,"x",zipfile.ZIP_DEFLATED) as z:
         for name in src.namelist():
+            if name.endswith((".wav",".m4a")):
+                continue
             data = src.read(name)
             if name == "agent-launch-film/SKILL.md":
                 text = data.decode("utf8").replace("\r\n","\n")
                 version = re.search(r'  version: "([^"]+)"',text).group(1)
                 header = f"slug: agent-launch-film\nversion: {version}\ndisplayName: Agent Launch Film · 商业宣传片导演\nsummary: {summary}\n"
                 data = text.replace("---\nname:", "---\n"+header+"name:",1).encode("utf8")
-            if name.endswith(".wav"):
-                name = name[:-4]+".m4a"
-                data = alac(data,dst)
+                data = data.replace(b"# Agent Launch Film\n", ("# Agent Launch Film\n\n"+store_note+"\n").encode())
+            # SkillHub rejects files without extensions at submission time.
+            if name == "agent-launch-film/LICENSE":
+                name += ".md"
+            elif name == "agent-launch-film/NOTICE.md":
+                data = data.replace(b"](LICENSE)", b"](LICENSE.md)")
+            elif name.endswith("/assets/plans/exhibit.json"):
+                plan = json.loads(data)
+                plan["cues"] = [c for c in plan["cues"] if c["role"]!="music"]
+                plan["soundtrack"] = {"style":"drive"}
+                data = json.dumps(plan,ensure_ascii=False,indent=2).encode()
+            elif name.endswith("/references/av.md"):
+                data = (store_note+"\n\n").encode()+data
             z.writestr(name,data)
     with zipfile.ZipFile(hub) as z:
-        assert z.testzip() is None
-        assert len(z.namelist())==len(files) and sum(v.file_size for v in z.infolist())<=10*1024*1024
-        assert sum(n.endswith(".m4a") for n in z.namelist())==33
+        assert z.testzip() is None and len(z.namelist())<=200
+        assert z.read("agent-launch-film/LICENSE.md") == (root/"LICENSE").read_bytes()
+        assert b"](LICENSE)" not in z.read("agent-launch-film/NOTICE.md")
+        assert all(Path(n).suffix and not n.endswith((".wav",".m4a")) for n in z.namelist())
+        assert "agent-launch-film/scripts/synthesize.js" in z.namelist()
         z.extractall(dst/"hub")
     print(hub,hub.stat().st_size)

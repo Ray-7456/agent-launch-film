@@ -1,5 +1,9 @@
 """Create a neutral film project or explicitly request the dialogue example."""
 import argparse
+import hashlib
+import io
+import subprocess
+import zipfile
 import json
 import shutil
 from pathlib import Path
@@ -40,6 +44,21 @@ def score_for(plan, choice="auto", exclude=()):
     return cues
 
 
+def read_audio_pack(path):
+    """Only import audio from the unmodified public v2.0.0 GitHub release."""
+    if path.stat().st_size > 10*1024*1024:
+        raise ValueError("Expected the original Agent Launch Film v2.0.0 release ZIP")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() not in {
+        "8875dad4e1a2b22138f4415c42b7e1168ae91e6449f3b67fd817b9ccdab8fef0",
+        "1f1e1ce32e9381635ebf86818c7912ecae245870504179d4da93e25642b89071",
+    }:
+        raise ValueError("Use the official standard or DSH v2.0.0 ZIP, without repacking.")
+    with zipfile.ZipFile(io.BytesIO(data)) as source:
+        return {name.split("/", 3)[3]: source.read(name) for name in source.namelist()
+                if "/assets/sound/" in name and name.endswith((".wav", ".m4a"))}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
@@ -52,7 +71,10 @@ def main():
     parser.add_argument("--style", choices=["pulse", "intimate", "drive"])
     parser.add_argument("--seed", type=int)
     parser.add_argument("--bpm", type=int)
+    parser.add_argument("--sound-pack", type=Path, help="Optional local v2.0.0 release ZIP with recorded samples")
     args = parser.parse_args()
+    if args.sound_pack and (args.dialogue or args.silent):
+        parser.error("Only scored v2 projects can use --sound-pack")
     if any(x is not None for x in (args.style,args.seed,args.bpm)):
         if args.music not in ("auto","compose"):
             parser.error("Style, seed and tempo need composition")
@@ -78,7 +100,12 @@ def main():
     if not args.dialogue:
         if not args.plan:
             plan = json.loads((root/"assets/starter/src/story.json").read_text(encoding="utf8"))
-        ready = has_kit() and (root/"scripts/compose.cjs").is_file()
+        try:
+            audio_pack = read_audio_pack(args.sound_pack) if args.sound_pack else {}
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        synth = not (audio_pack or has_kit()) and (root/"scripts/synthesize.js").is_file()
+        ready = (bool(audio_pack) or synth or has_kit()) and (root/"scripts/compose.cjs").is_file()
         if not ready and not args.silent:
             if args.music=="compose" or "soundtrack" in plan:
                 parser.error("Incomplete sampler. Restore the kit or select --music library on an unscored plan.")
@@ -119,6 +146,10 @@ def main():
             check(plan)
         except ValueError as exc:
             parser.error(str(exc))
+        if synth and any(c["file"] in {"@"+k for k in MUSIC} for c in plan.get("cues",[])):
+            parser.error("Library tracks need --sound-pack with the GitHub v2.0.0 ZIP. For cuts up to 180s use --music compose.")
+        if synth and not args.silent and not shutil.which("node"):
+            parser.error("Install Node 22 to synthesize sounds, or supply --sound-pack.")
     for folder in (["starter", "dialogue"] if args.dialogue else ["starter"]):
         shutil.copytree(root / "assets" / folder, dest, dirs_exist_ok=folder == "dialogue",
                         ignore=shutil.ignore_patterns("node_modules", "proof", "film", ".cache", ".check"))
@@ -132,6 +163,14 @@ def main():
                 shutil.copytree(source, target)
             else:
                 shutil.copy2(source, target)
+        bank = dest/"assets/sound"
+        if audio_pack:
+            for filename, content in audio_pack.items():
+                (bank/filename).write_bytes(content)
+            print("Using verified GitHub release samples.")
+        elif synth and not args.silent:
+            subprocess.run(["node",root/"scripts/synthesize.js",bank],check=True)
+            print("Using locally synthesized instruments and effects.")
         story = dest / "src/story.json"
         story.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     (dest / "public").mkdir(exist_ok=True)
